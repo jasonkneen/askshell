@@ -1,0 +1,16 @@
+# Test files
+test.sh
+docker-test.sh
+Dockerfile
+
+# Git
+.git
+.gitignore
+
+# Dev files
+Formula/
+workspaces/
+zshrc
+install.sh
+install-remote.sh
+*.tgz

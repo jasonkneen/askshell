@@ -1,0 +1,50 @@
+{
+  "name": "askshell",
+  "version": "1.0.0",
+  "description": "Natural language to shell commands with syntax highlighting, intelligent validation, and multi-backend AI support",
+  "main": "askshell.zsh",
+  "bin": {
+    "askshell-install": "./bin/install.js"
+  },
+  "scripts": {
+    "postinstall": "node bin/install.js",
+    "test": "echo \"Run ./test.sh for tests\""
+  },
+  "keywords": [
+    "shell",
+    "terminal",
+    "ai",
+    "natural-language",
+    "command-line",
+    "cli",
+    "zsh",
+    "ollama",
+    "claude",
+    "copilot",
+    "ghostty",
+    "syntax-highlighting"
+  ],
+  "author": "Jason Kneen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasonkneen/askshell.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jasonkneen/askshell/issues"
+  },
+  "homepage": "https://github.com/jasonkneen/askshell#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "files": [
+    "askshell.zsh",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ]
+}

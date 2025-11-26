@@ -4,7 +4,7 @@
   "description": "Natural language to shell commands with syntax highlighting, intelligent validation, and multi-backend AI support",
   "main": "askshell.zsh",
   "bin": {
-    "askshell-install": "./bin/install.js"
+    "askshell-install": "bin/install.js"
   },
   "scripts": {
     "postinstall": "node bin/install.js",

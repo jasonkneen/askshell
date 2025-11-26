@@ -1,10 +1,10 @@
 #!/bin/bash
 # askshell Remote Installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/jkneen/askshell/main/install-remote.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/jasonkneen/askshell/main/install-remote.sh | bash
 
 set -e
 
-REPO="https://github.com/jkneen/askshell"
+REPO="https://github.com/jasonkneen/askshell"
 INSTALL_DIR="$HOME/.askshell"
 
 echo "Installing askshell..."

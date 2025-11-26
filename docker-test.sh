@@ -45,8 +45,8 @@ version=$(askshell version 2>&1)
 
 # Test 4: Check status
 info "Checking status..."
-status=$(askshell status 2>&1)
-[[ "$status" =~ "askshell v1.0.0" ]] && pass "Status command works" || fail "Status failed"
+status_output=$(askshell status 2>&1)
+[[ "$status_output" =~ "askshell v1.0.0" ]] && pass "Status command works" || fail "Status failed"
 
 # Test 5: Functions exist
 info "Checking functions..."

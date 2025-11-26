@@ -1,8 +1,8 @@
 class Askshell < Formula
   desc "Natural language to shell commands using AI (Ollama, OpenAI, Claude, etc.)"
-  homepage "https://github.com/jkneen/askshell"
-  url "https://github.com/jkneen/askshell/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "PLACEHOLDER"
+  homepage "https://github.com/jasonkneen/askshell"
+  url "https://github.com/jasonkneen/askshell/archive/refs/tags/v1.0.0.tar.gz"
+  sha256 "6f9ca4edd290c76ab3c286fbd3c1c0fd1970027229697bd3ef197aa6eeb1eba0"
   license "MIT"
   version "1.0.0"
 

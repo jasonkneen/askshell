@@ -38,7 +38,7 @@ if (!fs.existsSync(CONFIG_DIR)) {
 const configFile = path.join(CONFIG_DIR, 'config')
 if (!fs.existsSync(configFile)) {
   const defaultConfig = `# askshell Configuration
-# Default backend: claude, copilot, codex, ollama, gemini
+# Default backend: claude, copilot, codex, ollama, gemini, openrouter
 ASKSHELL_BACKEND=ollama
 
 # Headless mode (no confirmation): true/false
@@ -49,6 +49,9 @@ ASKSHELL_OLLAMA_MODEL=codestral:latest
 
 # Gemini model
 ASKSHELL_GEMINI_MODEL=gemini-2.0-flash
+
+# OpenRouter model (access to multiple providers)
+ASKSHELL_OPENROUTER_MODEL=anthropic/claude-haiku-4.5
 `
   fs.writeFileSync(configFile, defaultConfig)
   console.log('Created default config at ~/.config/askshell/config')

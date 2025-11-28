@@ -78,6 +78,7 @@ Choose your preferred AI backend - local or cloud:
 |---------|---------|-------|------|-------|
 | **Ollama** | Local | Fast | Free | `ollama serve` |
 | **Claude** | Cloud | Fast | Paid | API key |
+| **OpenRouter** | Cloud | Fast | Pay-per-use | API key |
 | **Copilot** | Cloud | Fast | Subscription | `gh auth` |
 | **Codex** | Cloud | Fast | Paid | OAuth |
 | **Gemini** | Cloud | Fast | Free tier | API key |
@@ -142,6 +143,7 @@ ask! <query>             # Skip confirmation (headless)
 # Force specific backend
 ?ollama <query>
 ?claude <query>
+?openrouter <query>
 ?copilot <query>
 ?codex <query>
 ?gemini <query>
@@ -172,6 +174,9 @@ ASKSHELL_OLLAMA_MODEL=codestral:latest
 
 # Gemini model
 ASKSHELL_GEMINI_MODEL=gemini-2.0-flash
+
+# OpenRouter model (access to multiple providers)
+ASKSHELL_OPENROUTER_MODEL=anthropic/claude-haiku-4.5
 ```
 
 ## Backend Setup
@@ -192,6 +197,26 @@ Add to `~/.env`:
 ```bash
 ANTHROPIC_API_KEY=sk-ant-...
 ```
+
+### OpenRouter
+
+OpenRouter provides access to multiple AI models through a single API, including Claude, OpenAI, Llama, and more.
+
+1. Get API key from [openrouter.ai](https://openrouter.ai/keys)
+2. Add to `~/.env`:
+```bash
+OPENROUTER_API_KEY=sk-or-v1-...
+```
+
+3. (Optional) Choose a model in `~/.config/askshell/config`:
+```bash
+# Popular options:
+ASKSHELL_OPENROUTER_MODEL=anthropic/claude-haiku-4.5
+ASKSHELL_OPENROUTER_MODEL=openai/gpt-4o
+ASKSHELL_OPENROUTER_MODEL=meta-llama/llama-3.1-70b-instruct
+```
+
+See [available models](https://openrouter.ai/models) for the full list.
 
 ### GitHub Copilot
 

@@ -44,6 +44,7 @@ echo "--------------"
 (( $+functions[_askshell_backend_ollama] )) && pass "Ollama backend fn" || fail "Ollama backend missing"
 (( $+functions[_askshell_backend_copilot] )) && pass "Copilot backend fn" || fail "Copilot backend missing"
 (( $+functions[_askshell_backend_gemini] )) && pass "Gemini backend fn" || fail "Gemini backend missing"
+(( $+functions[_askshell_backend_openrouter] )) && pass "OpenRouter backend fn" || fail "OpenRouter backend missing"
 (( $+functions[askshell] )) && pass "askshell command" || fail "askshell missing"
 (( $+functions[_askshell_run] )) && pass "_askshell_run fn" || fail "_askshell_run missing"
 
@@ -124,6 +125,19 @@ if [[ -n "$GEMINI_API_KEY" ]]; then
   fi
 else
   skip "Gemini not configured"
+fi
+
+# OpenRouter functional test
+if [[ -n "$OPENROUTER_API_KEY" ]]; then
+  pass "OpenRouter API key"
+  result=$(_askshell_backend_openrouter "$TEST_QUERY" 2>/dev/null)
+  if [[ -n "$result" && "$result" != "null" && ! "$result" =~ "Error:" ]]; then
+    [[ "$result" =~ (echo|printf|print) ]] && pass "OpenRouter: '$result'" || fail "OpenRouter unexpected: '$result'"
+  else
+    fail "OpenRouter failed: '$result'"
+  fi
+else
+  skip "OpenRouter not configured"
 fi
 
 # Integration test - full pipeline

@@ -36,7 +36,7 @@ _askshell_init() {
     mkdir -p "$ASKSHELL_CONFIG_DIR"
     cat > "$ASKSHELL_CONFIG" << 'EOF'
 # askshell Configuration
-# Default backend: claude, copilot, codex, ollama, gemini
+# Default backend: claude, copilot, codex, ollama, gemini, openrouter
 ASKSHELL_BACKEND=ollama
 
 # Headless mode (no confirmation): true/false
@@ -47,6 +47,9 @@ ASKSHELL_OLLAMA_MODEL=codestral:latest
 
 # Gemini model
 ASKSHELL_GEMINI_MODEL=gemini-2.0-flash
+
+# OpenRouter model (access to multiple providers)
+ASKSHELL_OPENROUTER_MODEL=anthropic/claude-haiku-4.5
 EOF
   fi
   source "$ASKSHELL_CONFIG"
@@ -202,6 +205,36 @@ _askshell_backend_gemini() {
   echo "$response" | grep -o '"text": *"[^"]*"' | head -1 | sed 's/"text": *"//;s/"$//' | sed 's/\\n/\n/g'
 }
 
+# Backend: OpenRouter
+_askshell_backend_openrouter() {
+  local query="$1"
+  local prompt="Convert to a shell command for macOS/zsh. Reply with ONLY the command, no explanation, no markdown, no backticks. Directory: $(pwd). Query: $query"
+
+  [[ -z "$OPENROUTER_API_KEY" ]] && { echo "Error: OPENROUTER_API_KEY not set"; return 1; }
+
+  local response=$(curl -s https://openrouter.ai/api/v1/chat/completions \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -H "HTTP-Referer: https://github.com/jasonkneen/askshell" \
+    -H "X-Title: askshell" \
+    -d "{
+      \"model\": \"${ASKSHELL_OPENROUTER_MODEL:-anthropic/claude-3.5-sonnet}\",
+      \"messages\": [{
+        \"role\": \"user\",
+        \"content\": \"$prompt\"
+      }]
+    }" 2>/dev/null)
+
+  # Check for error in response
+  local error=$(echo "$response" | python3 -c "import sys,json; d=json.load(sys.stdin); e=d.get('error',{}); print(e.get('message',''))" 2>/dev/null)
+  if [[ -n "$error" ]]; then
+    echo "Error: $error"
+    return 1
+  fi
+
+  echo "$response" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('choices',[{}])[0].get('message',{}).get('content',''))" 2>/dev/null
+}
+
 # Main translation function
 _askshell_run() {
   local backend="$ASKSHELL_BACKEND"
@@ -212,7 +245,7 @@ _askshell_run() {
 
   # Check for backend override prefix
   case "$1" in
-    claude|copilot|codex|ollama|gemini)
+    claude|copilot|codex|ollama|gemini|openrouter)
       backend="$1"
       shift
       query="$*"
@@ -226,12 +259,13 @@ _askshell_run() {
   {
     (
       case "$backend" in
-        claude)  _askshell_backend_claude "$query" ;;
-        copilot) _askshell_backend_copilot "$query" ;;
-        codex)   _askshell_backend_codex "$query" ;;
-        ollama)  _askshell_backend_ollama "$query" ;;
-        gemini)  _askshell_backend_gemini "$query" ;;
-        *)       echo "Unknown backend: $backend" ;;
+        claude)     _askshell_backend_claude "$query" ;;
+        copilot)    _askshell_backend_copilot "$query" ;;
+        codex)      _askshell_backend_codex "$query" ;;
+        ollama)     _askshell_backend_ollama "$query" ;;
+        gemini)     _askshell_backend_gemini "$query" ;;
+        openrouter) _askshell_backend_openrouter "$query" ;;
+        *)          echo "Unknown backend: $backend" ;;
       esac
     ) > "$tmpfile" 2>&1 &
 
@@ -342,6 +376,7 @@ alias '?copilot'='noglob _askshell_run copilot'
 alias '?codex'='noglob _askshell_run codex'
 alias '?ollama'='noglob _askshell_run ollama'
 alias '?gemini'='noglob _askshell_run gemini'
+alias '?openrouter'='noglob _askshell_run openrouter'
 
 # Management command
 askshell() {
@@ -353,11 +388,12 @@ askshell() {
       echo "askshell v$ASKSHELL_VERSION"
       echo "Default: $ASKSHELL_BACKEND"
       echo ""
-      [[ -f ~/.codex/auth.json ]] && grep -q "access_token" ~/.codex/auth.json 2>/dev/null && echo "Codex:   ✓ OAuth" || echo "Codex:   ✗"
-      [[ -n "$ANTHROPIC_API_KEY" ]] && echo "Claude:  ✓ API key" || echo "Claude:  ✗"
-      command -v gh &>/dev/null && gh auth status &>/dev/null && echo "Copilot: ✓ OAuth" || echo "Copilot: ✗"
-      curl -s http://localhost:11434/api/tags &>/dev/null && echo "Ollama:  ✓ running" || echo "Ollama:  ✗"
-      [[ -n "$GEMINI_API_KEY" ]] && echo "Gemini:  ✓ API key" || echo "Gemini:  ✗"
+      [[ -f ~/.codex/auth.json ]] && grep -q "access_token" ~/.codex/auth.json 2>/dev/null && echo "Codex:      ✓ OAuth" || echo "Codex:      ✗"
+      [[ -n "$ANTHROPIC_API_KEY" ]] && echo "Claude:     ✓ API key" || echo "Claude:     ✗"
+      command -v gh &>/dev/null && gh auth status &>/dev/null && echo "Copilot:    ✓ OAuth" || echo "Copilot:    ✗"
+      curl -s http://localhost:11434/api/tags &>/dev/null && echo "Ollama:     ✓ running" || echo "Ollama:     ✗"
+      [[ -n "$GEMINI_API_KEY" ]] && echo "Gemini:     ✓ API key" || echo "Gemini:     ✗"
+      [[ -n "$OPENROUTER_API_KEY" ]] && echo "OpenRouter: ✓ API key" || echo "OpenRouter: ✗"
       ;;
     config)
       ${EDITOR:-nano} "$ASKSHELL_CONFIG"
@@ -371,7 +407,7 @@ askshell() {
         echo "Backend: $2"
       else
         echo "Backend: $ASKSHELL_BACKEND"
-        echo "Available: claude, copilot, codex, ollama, gemini"
+        echo "Available: claude, copilot, codex, ollama, gemini, openrouter"
       fi
       ;;
     headless)

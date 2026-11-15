@@ -8,6 +8,7 @@ Dockerfile
 .gitignore
 
 # Dev files
+.github/
 Formula/
 workspaces/
 zshrc

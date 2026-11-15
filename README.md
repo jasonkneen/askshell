@@ -77,7 +77,7 @@ Choose your preferred AI backend - local or cloud:
 | Backend | Privacy | Speed | Cost | Setup |
 |---------|---------|-------|------|-------|
 | **Ollama** | Local | Fast | Free | `ollama serve` |
-| **Claude** | Cloud | Fast | Paid | API key |
+| **Claude** | Cloud | Fast | Subscription / Paid | Claude Code OAuth (OAT) or API key |
 | **OpenRouter** | Cloud | Fast | Pay-per-use | API key |
 | **Copilot** | Cloud | Fast | Subscription | `gh auth` |
 | **Codex** | Cloud | Fast | Paid | OAuth |
@@ -138,7 +138,7 @@ ask compress this folder
 ask <query>              # Uses default backend
 ask! <query>             # Skip confirmation (headless)
 ? <query>                # Short alias
-!! <query>               # Headless short alias
+ask!! <query>            # Headless short alias (! and !! alone are zsh history syntax)
 
 # Force specific backend
 ?ollama <query>
@@ -166,14 +166,24 @@ Config file: `~/.config/askshell/config`
 # Default AI backend
 ASKSHELL_BACKEND=ollama
 
-# Auto-execute commands (true/false)
-ASKSHELL_HEADLESS=true
+# Auto-execute commands (true/false). Default is false: 'ask' asks before
+# running, 'ask!' skips confirmation.
+ASKSHELL_HEADLESS=false
+
+# Claude model (Anthropic)
+ASKSHELL_CLAUDE_MODEL=claude-haiku-4-5-20251001
+
+# Codex model (leave empty to use ~/.codex/config.toml)
+ASKSHELL_CODEX_MODEL=
+
+# OpenAI API key model (fallback for OPENAI_API_KEY)
+ASKSHELL_OPENAI_MODEL=gpt-4o-mini
 
 # Ollama model for local inference
 ASKSHELL_OLLAMA_MODEL=codestral:latest
 
 # Gemini model
-ASKSHELL_GEMINI_MODEL=gemini-2.0-flash
+ASKSHELL_GEMINI_MODEL=gemini-2.5-flash
 
 # OpenRouter model (access to multiple providers)
 ASKSHELL_OPENROUTER_MODEL=anthropic/claude-haiku-4.5
@@ -193,8 +203,15 @@ ollama pull llama3.2         # General purpose
 
 ### Claude (Anthropic)
 
-Add to `~/.env`:
+Uses your **Claude Code OAuth/OAT token** automatically (from `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_AUTH_TOKEN`, macOS Keychain `"Claude Code-credentials"`, or `~/.claude/.credentials.json`), or falls back to `claude` CLI / `ANTHROPIC_API_KEY`:
+
 ```bash
+# Option 1: Login with Claude Code (recommended - uses your Pro/Max subscription)
+claude
+
+# Option 2: Set an OAT token (sk-ant-oat01-...) or API key in ~/.env
+CLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-...
+# or
 ANTHROPIC_API_KEY=sk-ant-...
 ```
 
@@ -250,8 +267,8 @@ askshell prioritizes safety with multiple layers of protection:
 
 1. **Placeholder Detection** - Commands with `<variables>` go to edit buffer
 2. **Question Mode** - "How do I..." queries show answers without executing
-3. **Dangerous Command Guard** - `--force`, `rm -rf`, `sudo rm` require explicit confirmation
-4. **Retry Logic** - Unreliable AI responses are retried automatically
+3. **Dangerous Command Guard** - `--force`, `rm -rf`, `sudo`, `curl | sh`, disk writes and `mkfs` require explicit confirmation
+4. **Retry Logic** - Transient backend failures are retried up to 3 times (auth errors are not retried)
 5. **Command Extraction** - Filters out markdown, backticks, and explanations
 
 ## Examples

@@ -1,6 +1,6 @@
 {
   "name": "askshell",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Natural language to shell commands with syntax highlighting, intelligent validation, and multi-backend AI support",
   "main": "askshell.zsh",
   "bin": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "postinstall": "node bin/install.js",
-    "test": "echo \"Run ./test.sh for tests\""
+    "test": "./test.sh"
   },
   "keywords": [
     "shell",
@@ -43,6 +43,7 @@
   ],
   "files": [
     "askshell.zsh",
+    "config.template",
     "bin/",
     "README.md",
     "LICENSE"

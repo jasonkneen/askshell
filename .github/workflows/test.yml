@@ -1,0 +1,42 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install zsh
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update && sudo apt-get install -y zsh
+          fi
+          zsh --version
+
+      - name: Syntax check
+        run: zsh -n askshell.zsh && zsh -n test.sh && bash -n install.sh && bash -n install-remote.sh
+
+      - name: Run test suite (no backends configured)
+        run: ./test.sh
+        env:
+          # Isolate config so the suite exercises the shipped defaults
+          ASKSHELL_CONFIG_DIR: ${{ runner.temp }}/askshell-config
+
+      - name: Assert shipped defaults are safe
+        run: |
+          grep -q '^ASKSHELL_HEADLESS=false$' config.template
+
+      - name: Node install script syntax
+        run: node --check bin/install.js

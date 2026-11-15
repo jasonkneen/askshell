@@ -1,26 +1,27 @@
 class Askshell < Formula
   desc "Natural language to shell commands using AI (Ollama, OpenAI, Claude, etc.)"
   homepage "https://github.com/jasonkneen/askshell"
-  url "https://github.com/jasonkneen/askshell/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "6f9ca4edd290c76ab3c286fbd3c1c0fd1970027229697bd3ef197aa6eeb1eba0"
+  url "https://github.com/jasonkneen/askshell/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "UPDATE_SHA256_BEFORE_RELEASE"
   license "MIT"
-  version "1.0.0"
+  version "1.1.0"
 
   depends_on "curl"
 
   def install
-    # Install the main script
-    bin.install "askshell.zsh" => "askshell"
-
-    # Install zsh completions
-    zsh_completion.install "completions/_askshell" if File.exist?("completions/_askshell")
+    # askshell.zsh is a zsh *module* (functions + aliases), not a standalone
+    # executable: it must be sourced. Install it into a dedicated libexec dir so
+    # the caveats can point at a stable path.
+    # Install both: the module reads config.template from its own directory
+    # when it creates ~/.config/askshell/config.
+    libexec.install "askshell.zsh", "config.template"
   end
 
   def caveats
     <<~EOS
-      To activate askshell, add this to your ~/.zshrc:
+      askshell is a zsh module. Add this line to your ~/.zshrc:
 
-        source #{HOMEBREW_PREFIX}/bin/askshell
+        source #{opt_libexec}/askshell.zsh
 
       Then restart your terminal or run:
         source ~/.zshrc
@@ -28,11 +29,13 @@ class Askshell < Formula
       Quick start:
         askshell status      # Check backend status
         ask list files       # Run a query
+        ask! list files      # Run without confirmation
         askshell             # Show help
     EOS
   end
 
   test do
-    assert_match "askshell", shell_output("source #{bin}/askshell && askshell 2>&1")
+    output = shell_output("zsh -c 'source #{opt_libexec}/askshell.zsh && askshell version'")
+    assert_match "askshell v1.1.0", output
   end
 end

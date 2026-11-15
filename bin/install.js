@@ -29,6 +29,12 @@ try {
   process.exit(1)
 }
 
+// Keep config.template beside the module: _askshell_init reads it from there
+const templateSrc = path.join(__dirname, '..', 'config.template')
+if (fs.existsSync(templateSrc)) {
+  fs.copyFileSync(templateSrc, path.join(INSTALL_DIR, 'config.template'))
+}
+
 // Create config directory
 if (!fs.existsSync(CONFIG_DIR)) {
   fs.mkdirSync(CONFIG_DIR, { recursive: true })
@@ -37,22 +43,10 @@ if (!fs.existsSync(CONFIG_DIR)) {
 // Create default config if missing
 const configFile = path.join(CONFIG_DIR, 'config')
 if (!fs.existsSync(configFile)) {
-  const defaultConfig = `# askshell Configuration
-# Default backend: claude, copilot, codex, ollama, gemini, openrouter
-ASKSHELL_BACKEND=ollama
-
-# Headless mode (no confirmation): true/false
-ASKSHELL_HEADLESS=true
-
-# Ollama model (for local inference)
-ASKSHELL_OLLAMA_MODEL=codestral:latest
-
-# Gemini model
-ASKSHELL_GEMINI_MODEL=gemini-2.0-flash
-
-# OpenRouter model (access to multiple providers)
-ASKSHELL_OPENROUTER_MODEL=anthropic/claude-haiku-4.5
-`
+  const templatePath = path.join(__dirname, '..', 'config.template')
+  const defaultConfig = fs.existsSync(templatePath)
+    ? fs.readFileSync(templatePath, 'utf8')
+    : '# askshell Configuration\nASKSHELL_BACKEND=ollama\nASKSHELL_HEADLESS=false\n'
   fs.writeFileSync(configFile, defaultConfig)
   console.log('Created default config at ~/.config/askshell/config')
 }

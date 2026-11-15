@@ -1,0 +1,25 @@
+# askshell Configuration
+# Default backend: claude, copilot, codex, ollama, gemini, openrouter
+ASKSHELL_BACKEND=ollama
+
+# Headless mode (no confirmation): true/false
+# Safer default: confirm before running. Use 'ask!' to skip confirmation.
+ASKSHELL_HEADLESS=false
+
+# Claude model (Anthropic)
+ASKSHELL_CLAUDE_MODEL=claude-haiku-4-5-20251001
+
+# Codex model (ChatGPT/Codex OAuth - leave empty to use ~/.codex/config.toml)
+ASKSHELL_CODEX_MODEL=
+
+# OpenAI API key model (fallback when using OPENAI_API_KEY)
+ASKSHELL_OPENAI_MODEL=gpt-4o-mini
+
+# Ollama model (for local inference)
+ASKSHELL_OLLAMA_MODEL=codestral:latest
+
+# Gemini model
+ASKSHELL_GEMINI_MODEL=gemini-2.5-flash
+
+# OpenRouter model (access to multiple providers)
+ASKSHELL_OPENROUTER_MODEL=anthropic/claude-haiku-4.5

@@ -41,12 +41,12 @@ pass "askshell sourced"
 # Test 3: Check version
 info "Checking version..."
 version=$(askshell version 2>&1)
-[[ "$version" == "askshell v1.0.0" ]] && pass "Version: $version" || fail "Version check failed: $version"
+[[ "$version" == "askshell v$ASKSHELL_VERSION" ]] && pass "Version: $version" || fail "Version check failed: $version (expected v$ASKSHELL_VERSION)"
 
 # Test 4: Check status
 info "Checking status..."
 status_output=$(askshell status 2>&1)
-[[ "$status_output" =~ "askshell v1.0.0" ]] && pass "Status command works" || fail "Status failed"
+[[ "$status_output" =~ "askshell v$ASKSHELL_VERSION" ]] && pass "Status command works" || fail "Status failed"
 
 # Test 5: Functions exist
 info "Checking functions..."
@@ -56,6 +56,7 @@ info "Checking functions..."
 # Test 6: Aliases exist
 info "Checking aliases..."
 alias ask &>/dev/null && pass "ask alias exists" || fail "ask alias missing"
+alias 'ask!' &>/dev/null && pass "ask! alias exists" || fail "ask! alias missing"
 
 # Test 7: Config created
 info "Checking config..."

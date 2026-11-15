@@ -32,12 +32,14 @@ fi
 # Create default config
 mkdir -p "$HOME/.config/askshell"
 if [ ! -f "$HOME/.config/askshell/config" ]; then
-  cat > "$HOME/.config/askshell/config" << 'EOF'
+  if [ -f "$INSTALL_DIR/config.template" ]; then
+    cp "$INSTALL_DIR/config.template" "$HOME/.config/askshell/config"
+  else
+    cat > "$HOME/.config/askshell/config" << 'EOF'
 ASKSHELL_BACKEND=ollama
-ASKSHELL_HEADLESS=true
-ASKSHELL_OLLAMA_MODEL=codestral:latest
-ASKSHELL_GEMINI_MODEL=gemini-2.0-flash
+ASKSHELL_HEADLESS=false
 EOF
+  fi
 fi
 
 echo ""

@@ -85,22 +85,22 @@ fi
 echo "Installing zshrc..."
 ln -sf "$DOTFILES_DIR/zshrc" ~/.zshrc
 
-# Create askshell config
+# Create askshell config from the shared template (single source of truth)
 mkdir -p ~/.config/askshell
-cat > ~/.config/askshell/config << EOF
-# askshell Configuration
-# Default backend: claude, copilot, codex, ollama, gemini
+if [ ! -f ~/.config/askshell/config ]; then
+  if [ -f "$DOTFILES_DIR/config.template" ]; then
+    cp "$DOTFILES_DIR/config.template" ~/.config/askshell/config
+  else
+    cat > ~/.config/askshell/config << EOF
 ASKSHELL_BACKEND=$default_backend
-
-# Headless mode (no confirmation): true/false
-ASKSHELL_HEADLESS=true
-
-# Ollama model (for local inference)
-ASKSHELL_OLLAMA_MODEL=codestral:latest
-
-# Gemini model
-ASKSHELL_GEMINI_MODEL=gemini-2.0-flash
+ASKSHELL_HEADLESS=false
 EOF
+  fi
+  if [ -n "$default_backend" ]; then
+    sed -i.bak "s/^ASKSHELL_BACKEND=.*/ASKSHELL_BACKEND=$default_backend/" ~/.config/askshell/config
+    rm -f ~/.config/askshell/config.bak
+  fi
+fi
 
 # Start Ollama if installed
 if [ "$install_ollama" = true ]; then
